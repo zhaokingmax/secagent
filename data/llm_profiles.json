@@ -1,0 +1,29 @@
+[
+  {
+    "id": "primary",
+    "name": "Qwen3-235B-A22B (primary)",
+    "api_type": "openai",
+    "model": "Qwen/Qwen3-235B-A22B",
+    "base_url": "https://api-inference.modelscope.cn/v1",
+    "api_key": "ms-207a1d32-1c20-41b2-9339-242ac94e2b20",
+    "temperature": 0.1
+  },
+  {
+    "id": "secondary",
+    "name": "Kimi-K2.5 (secondary)",
+    "api_type": "openai",
+    "model": "moonshotai/Kimi-K2.5",
+    "base_url": "https://api-inference.modelscope.cn/v1",
+    "api_key": "ms-207a1d32-1c20-41b2-9339-242ac94e2b20",
+    "temperature": 0.1
+  },
+  {
+    "id": "validator",
+    "name": "MiniMax-M2.5 (validator)",
+    "api_type": "openai",
+    "model": "MiniMax/MiniMax-M2.5",
+    "base_url": "https://api-inference.modelscope.cn/v1",
+    "api_key": "ms-207a1d32-1c20-41b2-9339-242ac94e2b20",
+    "temperature": 0.1
+  }
+]

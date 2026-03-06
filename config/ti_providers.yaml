@@ -1,0 +1,18 @@
+# 威胁情报服务配置
+# 在使用前，请配置以下环境变量或直接填写API Key
+
+# AlienVault OTX (免费，无需API Key也可以使用基础功能)
+# 注册地址: https://otx.alienvault.com/
+OTX_API_KEY: ""
+
+# AbuseIPDB (免费，1000次/天)
+# 注册地址: https://www.abuseipdb.com/api
+ABUSEIPDB_API_KEY: ""
+
+# 微步在线 (可选，国内速度快，5000次/天)
+# 注册地址: https://x.threatbook.cn/
+THREATBOOK_API_KEY: ""
+
+# VirusTotal (可选，4次/分钟)
+# 注册地址: https://www.virustotal.com/gui/join-us
+VIRUSTOTAL_API_KEY: ""

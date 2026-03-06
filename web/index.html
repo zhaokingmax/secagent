@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>威胁研判智能体 — SOC Dashboard</title>
+  <link rel="stylesheet" href="/web/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="header-logo">
+        <div class="shield-icon">🛡️</div>
+        <h1>Threat Assessment Agent</h1>
+        <span class="version">v0.3.0</span>
+      </div>
+      <div class="header-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">连接中...</span>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- ===== 左侧 ===== -->
+      <aside class="sidebar">
+        <div class="sidebar-scroll">
+          <!-- 告警上传 (支持多文件) -->
+          <div class="import-section">
+            <div class="section-title">📥 告警导入</div>
+            <div class="drop-zone" id="dropZone">
+              <div class="icon">📂</div>
+              <div class="title">拖拽 JSON 文件到这里</div>
+              <div class="subtitle">支持多文件同时上传</div>
+              <input type="file" id="fileInput" accept=".json" multiple style="display:none" />
+            </div>
+            <div class="file-list" id="fileList"></div>
+            <div class="config-group">
+              <label>研判级别</label>
+              <select class="config-input" id="triageLevel">
+                <option value="">自动判定</option>
+                <option value="L1">L1 规则引擎</option>
+                <option value="L2" selected>L2 CrewAI 深度研判</option>
+              </select>
+            </div>
+            <button class="submit-btn" id="submitBtn" onclick="submitAlerts()" disabled>
+              <span>🚀</span><span>开始研判</span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- LLM Profiles -->
+          <button class="collapsible-toggle" onclick="toggleCollapsible('profilePanel', this)">
+            <span>⚙️</span><span>LLM 模型配置</span><span class="arrow">▼</span>
+          </button>
+          <div class="collapsible-content" id="profilePanel">
+            <div class="profile-section">
+              <div class="profile-list" id="profileList"></div>
+              <button class="add-profile-btn" onclick="showProfileEditor()">+ 新建配置</button>
+              <div class="profile-editor" id="profileEditor" style="display:none">
+                <div class="config-group"><label>名称</label><input class="config-input" id="peditName" /></div>
+                <div class="config-group">
+                  <label>API 类型</label>
+                  <select class="config-input" id="peditType">
+                    <option value="openai">OpenAI 兼容</option>
+                    <option value="anthropic">Anthropic</option>
+                  </select>
+                </div>
+                <div class="config-group"><label>模型</label><input class="config-input" id="peditModel" /></div>
+                <div class="config-group"><label>API 地址</label><input class="config-input" id="peditUrl" /></div>
+                <div class="config-group"><label>API Key</label><input class="config-input" type="password"
+                    id="peditKey" /></div>
+                <div class="config-group"><label>温度</label><input class="config-input" id="peditTemp" type="number"
+                    value="0.1" step="0.1" min="0" max="2" /></div>
+                <div class="config-btn-row">
+                  <button class="save-config-btn" onclick="saveProfile()">💾 保存</button>
+                  <button class="test-config-btn" onclick="testProfile()">🔌 测试</button>
+                  <button class="cancel-btn" onclick="hideProfileEditor()">取消</button>
+                </div>
+                <div class="config-test-result" id="profileTestResult"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- 研判历史 -->
+          <button class="collapsible-toggle open" onclick="toggleCollapsible('historyPanel', this)">
+            <span>📋</span><span>研判历史</span><span class="arrow">▼</span>
+          </button>
+          <div class="collapsible-content open" id="historyPanel">
+            <div class="history-list" id="historyList">
+              <div class="empty-state" style="padding:20px">
+                <div class="icon" style="font-size:24px">📭</div>
+                <div class="subtitle">暂无研判记录</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== 右侧 Tab 工作区 ===== -->
+      <main class="main-content">
+        <div class="empty-state" id="emptyState">
+          <div class="icon">🛡️</div>
+          <div class="title">威胁研判智能体</div>
+          <div class="subtitle">导入告警 JSON 开始研判</div>
+        </div>
+
+        <div class="workspace" id="workspace" style="display:none">
+          <div class="tabs" id="mainTabs">
+            <button class="tab-btn active" onclick="switchTab('steps')">📋 进度追踪</button>
+            <button class="tab-btn" onclick="switchTab('result')">📊 研判结论</button>
+            <button class="tab-btn" onclick="switchTab('mitre')">🎯 ATT&CK</button>
+            <button class="tab-btn" onclick="switchTab('report')">📄 最终报告</button>
+            <button class="tab-btn" onclick="switchTab('llm')">💬 LLM 交互</button>
+          </div>
+
+          <!-- Tab: 步骤进度 -->
+          <div class="tab-panel active" id="tabSteps">
+            <div class="steps-summary" id="stepsSummary"></div>
+            <div class="steps-timeline" id="stepsTimeline"></div>
+          </div>
+
+          <!-- Tab: 研判结论 -->
+          <div class="tab-panel" id="tabResult">
+            <div class="verdict-banner" id="verdictBanner">
+              <div class="verdict-label">研判结论</div>
+              <div class="verdict-value" id="verdictValue">等待研判...</div>
+            </div>
+            <div class="result-metrics" id="resultMetrics">
+              <div class="metric">
+                <div class="metric-value" id="metricConfidence">—</div>
+                <div class="metric-label">置信度</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricSeverity">—</div>
+                <div class="metric-label">严重级别</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricLevel">—</div>
+                <div class="metric-label">研判层级</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricDuration">—</div>
+                <div class="metric-label">耗时</div>
+              </div>
+            </div>
+            <div class="result-metrics">
+              <div class="metric">
+                <div class="metric-value" id="metricTokens">—</div>
+                <div class="metric-label">总 Tokens</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricPromptTokens">—</div>
+                <div class="metric-label">Prompt</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricCompTokens">—</div>
+                <div class="metric-label">Completion</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value" id="metricLLMCalls">—</div>
+                <div class="metric-label">LLM 调用次数</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: MITRE ATT&CK 矩阵 -->
+          <div class="tab-panel" id="tabMitre">
+            <div class="mitre-matrix" id="mitreMatrix"></div>
+          </div>
+
+          <!-- Tab: 报告 -->
+          <div class="tab-panel" id="tabReport">
+            <div class="report-content" id="reportContent">
+              <div class="empty-state" style="padding:40px">
+                <div class="icon">⏳</div>
+                <div class="subtitle">报告生成中...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: LLM交互 -->
+          <div class="tab-panel" id="tabLlm">
+            <div class="report-content" id="llmContent">
+              <div class="empty-state" style="padding:40px">
+                <div class="icon">💬</div>
+                <div class="subtitle">记录最后一次完整 LLM 对话...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/web/mitre_matrix.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+
+</html>

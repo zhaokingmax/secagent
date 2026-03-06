@@ -1,0 +1,50 @@
+# ICT私有化场景配置
+scenario: ict_private
+description: "ICT私有化场景 - Linux EDR / 路由器 / 5G核心网"
+
+normalizer:
+  enabled_plugins:
+    - linux_edr
+    - router_syslog
+    - fiveg_core
+    - generic_json
+  default_device_type: "server"
+
+triage:
+  l1:
+    rules_profile: "ict"
+  l2:
+    enabled_ti_providers:
+      - custom_tip
+    focus_areas:
+      - reverse_shell
+      - rootkit
+      - privilege_escalation
+      - anomalous_network
+      - config_tampering
+  l3:
+    enabled_response_actions:
+      - isolate_host
+      - kill_process
+      - block_ip
+      - disable_account
+
+asset_context:
+  source: "cmdb"
+  auto_discovery: false
+
+# ICT特有扩展
+ict_extensions:
+  ne_types:
+    - router
+    - switch
+    - firewall
+    - amf
+    - smf
+    - upf
+  protocol_stacks:
+    - bgp
+    - ospf
+    - gtp
+    - diameter
+    - http2

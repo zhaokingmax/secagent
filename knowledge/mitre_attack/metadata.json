@@ -1,0 +1,15 @@
+{
+  "attack_version": "latest",
+  "download_time": "2026-03-05T20:36:55.972593",
+  "domain": "enterprise-attack",
+  "statistics": {
+    "tactics": 14,
+    "techniques": 227,
+    "sub_techniques": 476,
+    "mitigations": 268,
+    "relationships": {
+      "mitigations": 1445,
+      "examples": 0
+    }
+  }
+}

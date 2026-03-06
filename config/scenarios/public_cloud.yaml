@@ -1,0 +1,33 @@
+# 公有云场景配置
+scenario: public_cloud
+description: "公有云场景 - 多源异构安全服务(云FW/云WAF/云主机安全等)"
+
+normalizer:
+  enabled_plugins:
+    - cloud_fw
+    - cloud_waf
+    - cloud_host_sec
+    - generic_json
+  default_device_type: "vm"
+
+triage:
+  l1:
+    rules_profile: "cloud"
+  l2:
+    enabled_ti_providers:
+      - custom_tip
+    focus_areas:
+      - cloud_intrusion
+      - lateral_movement
+      - data_exfiltration
+      - privilege_escalation
+  l3:
+    enabled_response_actions:
+      - isolate_cloud_vm
+      - block_ip
+      - revoke_permission
+      - close_port
+
+asset_context:
+  source: "cloud_api"
+  auto_discovery: true

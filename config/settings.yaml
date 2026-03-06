@@ -1,0 +1,73 @@
+# Global Settings
+app:
+  name: "Threat Assessment Agent"
+  version: "0.1.0"
+  debug: true
+  host: "0.0.0.0"
+  port: 8000
+
+# 多租户(MVP简化: 逻辑隔离)
+tenant:
+  default_id: "default"
+  isolation: "logical"  # logical | physical
+
+# 数据库
+database:
+  url: "postgresql://postgres:postgres@localhost:5432/threat_agent"
+  echo: false
+  pool_size: 10
+
+# Redis
+redis:
+  url: "redis://localhost:6379/0"
+  dedup_ttl_seconds: 300
+
+# ChromaDB (向量数据库)
+vector_db:
+  type: "chromadb"
+  persist_directory: "./data/chromadb"
+  collection_name: "security_knowledge"
+
+# 研判引擎
+triage:
+  # L1初筛
+  l1:
+    sigma_rules_path: "./config/rules/sigma/"
+    whitelist_path: "./config/rules/whitelist.yaml"
+    l2_escalation_priority: 5  # priority >= 5 升级到L2
+    dedup_window_seconds: 300
+    cluster_similarity: 0.85
+
+  # L2深度研判
+  l2:
+    max_reasoning_tokens: 4096
+    l3_escalation_confidence: 0.85
+
+  # L3自主决策
+  l3:
+    auto_execute_confidence: 0.92
+    high_risk_actions:
+      - isolate_host
+      - disable_account
+    approval_timeout_minutes: 30
+
+# 置信度引擎
+confidence:
+  method: "multi_model_voting"  # multi_model_voting | single_model
+  dynamic_adjustment: true      # 基于历史准确率动态调整
+
+# 可观测性
+audit:
+  reasoning_trace: true
+  full_audit_log: true
+  archive_days: 90              # 低优先级归档天数
+  high_priority_retention_days: 365
+
+# 反馈学习
+feedback:
+  collection: "manual"          # manual | auto | both
+  learning_trigger: "realtime"  # realtime | batch | manual
+  apply_to:
+    - rules
+    - thresholds
+    - knowledge_base
